@@ -34,7 +34,16 @@
         </header>
 
         <div id="view-all" class="view">
-            <p>All incidents will show here.</p>
+            <div id="chips">
+                <button class="chip active" data-cat="All">All</button>
+                <button class="chip" data-cat="Accident">Accident</button>
+                <button class="chip" data-cat="Fighting">Fighting</button>
+                <button class="chip" data-cat="Rioting">Rioting</button>
+                <button class="chip" data-cat="Fire">Fire</button>
+                <button class="chip" data-cat="Robbery">Robbery</button>
+                <button class="chip" data-cat="Other">Other</button>
+            </div>
+            <div id="all-list"></div>
         </div>
 
         <div id="view-report" class="view hidden">
@@ -63,7 +72,13 @@
         </div>
 
         <div id="view-mine" class="view hidden">
-            <p>Your reports will show here.</p>
+            <h2>My reports</h2>
+            <div id="mine-list"></div>
+        </div>
+
+        <div id="view-detail" class="view hidden">
+            <button id="back-btn" class="secondary">Back</button>
+            <div id="detail-body"></div>
         </div>
 
         <nav id="tabs">

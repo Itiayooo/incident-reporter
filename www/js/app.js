@@ -8,7 +8,10 @@ import {
 import {
     collection,
     addDoc,
-    serverTimestamp
+    serverTimestamp,
+    query,
+    orderBy,
+    onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const authScreen = document.getElementById("auth-screen");
@@ -46,15 +49,113 @@ document.getElementById("login-btn").addEventListener("click", async () => {
 
 document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
 
+/* ---------- LIST, FILTERS, DETAIL ---------- */
+
+let incidents = [];
+let unsubscribe = null;
+let activeCat = "All";
+
+const allList = document.getElementById("all-list");
+const mineList = document.getElementById("mine-list");
+
+// Runs on app start and whenever the user logs in or out
 onAuthStateChanged(auth, (user) => {
     if (user) {
         authScreen.classList.add("hidden");
         mainScreen.classList.remove("hidden");
+        startListening();
     } else {
+        if (unsubscribe) unsubscribe();
+        incidents = [];
         mainScreen.classList.add("hidden");
         authScreen.classList.remove("hidden");
     }
 });
+
+// Live listener: fires now and again whenever anyone adds an incident
+function startListening() {
+    if (unsubscribe) unsubscribe();
+    const q = query(collection(db, "incidents"), orderBy("createdAt", "desc"));
+    unsubscribe = onSnapshot(q, (snap) => {
+        incidents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+    });
+}
+
+function esc(text) {
+    const div = document.createElement("div");
+    div.textContent = text ?? "";
+    return div.innerHTML;
+}
+
+function timeText(ts) {
+    return ts ? ts.toDate().toLocaleString() : "Just now";
+}
+
+function cardHTML(i) {
+    return `
+    <div class="card" data-id="${i.id}">
+      ${i.photo ? `<img src="${i.photo}" alt="">` : ""}
+      <span class="badge">${esc(i.category)}</span>
+      <p>${esc(i.description)}</p>
+      <small>${timeText(i.createdAt)}</small>
+    </div>`;
+}
+
+function renderList(el, items) {
+    el.innerHTML = items.length
+        ? items.map(cardHTML).join("")
+        : '<p class="empty">No incidents yet.</p>';
+}
+
+function render() {
+    const filtered = activeCat === "All"
+        ? incidents
+        : incidents.filter(i => i.category === activeCat);
+    renderList(allList, filtered);
+
+    const uid = auth.currentUser ? auth.currentUser.uid : null;
+    renderList(mineList, incidents.filter(i => i.userId === uid));
+}
+
+// Category chips
+document.querySelectorAll(".chip").forEach(chip =>
+    chip.addEventListener("click", () => {
+        activeCat = chip.dataset.cat;
+        document.querySelectorAll(".chip").forEach(c =>
+            c.classList.toggle("active", c === chip)
+        );
+        render();
+    })
+);
+
+// Open detail when a card is tapped
+let returnTab = "all";
+
+document.addEventListener("click", (e) => {
+    const card = e.target.closest(".card");
+    if (card) openDetail(card.dataset.id);
+});
+
+function openDetail(id) {
+    const i = incidents.find(x => x.id === id);
+    if (!i) return;
+
+    returnTab = document.querySelector(".tab.active").dataset.tab;
+    document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
+    document.getElementById("view-detail").classList.remove("hidden");
+
+    document.getElementById("detail-body").innerHTML = `
+    ${i.photo ? `<img src="${i.photo}" alt="">` : ""}
+    <span class="badge">${esc(i.category)}</span>
+    <p>${esc(i.description)}</p>
+    <small>${timeText(i.createdAt)} by ${esc(i.userEmail)}</small>
+    <p>Location: ${i.lat.toFixed(5)}, ${i.lng.toFixed(5)}</p>
+    <p><a href="https://www.google.com/maps?q=${i.lat},${i.lng}" target="_blank">Open in Google Maps</a></p>
+  `;
+}
+
+document.getElementById("back-btn").addEventListener("click", () => showTab(returnTab));
 
 /* ---------- TABS ---------- */
 
