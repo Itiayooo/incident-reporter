@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; img-src * data: blob:;">
+    <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
+    <title>Incident Reporter</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- AUTH SCREEN -->
+    <section id="auth-screen" class="screen">
+        <h1>Incident Reporter</h1>
+        <p class="sub">Report and view incidents near you</p>
+
+        <input id="email" type="email" placeholder="Email">
+        <input id="password" type="password" placeholder="Password (min 6 characters)">
+
+        <button id="login-btn">Log in</button>
+        <button id="register-btn" class="secondary">Create account</button>
+        <p id="auth-error" class="error"></p>
+    </section>
+
+    <!-- MAIN APP (placeholder for now) -->
+    <section id="main-screen" class="screen hidden">
+        <header>
+            <span>Incident Reporter</span>
+            <button id="logout-btn" class="small">Log out</button>
+        </header>
+        <div id="content">
+            <p>Logged in as <b id="user-email"></b></p>
+        </div>
+    </section>
+
+    <script src="cordova.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
