@@ -205,3 +205,15 @@ h2 {
 #detail-body a {
     color: #1a56db;
 }
+
+#toast {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 10;
+    padding: 14px;
+    border-radius: 6px;
+    background: #222;
+    color: #fff;
+}

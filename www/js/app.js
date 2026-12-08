@@ -75,10 +75,23 @@ onAuthStateChanged(auth, (user) => {
 // Live listener: fires now and again whenever anyone adds an incident
 function startListening() {
     if (unsubscribe) unsubscribe();
+    let firstLoad = true;
+    askNotificationPermission();
+
     const q = query(collection(db, "incidents"), orderBy("createdAt", "desc"));
     unsubscribe = onSnapshot(q, (snap) => {
         incidents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         render();
+
+        // Skip the first load, otherwise every old incident would notify
+        if (!firstLoad) {
+            snap.docChanges().forEach((change) => {
+                const data = change.doc.data();
+                const isMine = data.userId === auth.currentUser.uid;
+                if (change.type === "added" && !isMine) notifyNew(data);
+            });
+        }
+        firstLoad = false;
     });
 }
 
@@ -269,3 +282,29 @@ document.getElementById("submit-report").addEventListener("click", async () => {
         msg.textContent = "Failed: " + err.message;
     }
 });
+
+/* ---------- NOTIFICATIONS ---------- */
+
+function askNotificationPermission() {
+    const n = window.cordova && cordova.plugins && cordova.plugins.notification;
+    if (n) n.local.requestPermission();
+}
+
+let toastTimer;
+function showToast(text) {
+    const toast = document.getElementById("toast");
+    toast.textContent = text;
+    toast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add("hidden"), 4000);
+}
+
+function notifyNew(data) {
+    const title = "New incident: " + data.category;
+    const text = (data.description || "").slice(0, 80);
+
+    showToast(title + " - " + text);
+
+    const n = window.cordova && cordova.plugins && cordova.plugins.notification;
+    if (n) n.local.schedule({ id: Date.now() % 100000, title, text });
+}
