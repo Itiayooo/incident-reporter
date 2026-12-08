@@ -86,3 +86,47 @@ header button {
     background: #fff;
     color: #1a56db;
 }
+
+.view {
+    padding-bottom: 80px;
+}
+
+h2 {
+    margin-bottom: 14px;
+}
+
+#photo-preview {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+#tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    background: #fff;
+    border-top: 1px solid #ccc;
+}
+
+.tab {
+    flex: 1;
+    margin: 0;
+    padding: 16px 0;
+    border-radius: 0;
+    background: #fff;
+    color: #666;
+}
+
+.tab.active {
+    color: #1a56db;
+    font-weight: bold;
+}
+
+.ok {
+    color: #0a7a2f;
+}

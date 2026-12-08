@@ -26,14 +26,51 @@
     </section>
 
     <!-- MAIN APP (placeholder for now) -->
+    <!-- MAIN APP -->
     <section id="main-screen" class="screen hidden">
         <header>
             <span>Incident Reporter</span>
             <button id="logout-btn" class="small">Log out</button>
         </header>
-        <div id="content">
-            <p>Logged in as <b id="user-email"></b></p>
+
+        <div id="view-all" class="view">
+            <p>All incidents will show here.</p>
         </div>
+
+        <div id="view-report" class="view hidden">
+            <h2>Report an incident</h2>
+
+            <select id="category">
+                <option value="">Select category</option>
+                <option>Accident</option>
+                <option>Fighting</option>
+                <option>Rioting</option>
+                <option>Fire</option>
+                <option>Robbery</option>
+                <option>Other</option>
+            </select>
+
+            <textarea id="description" rows="4" placeholder="What happened?"></textarea>
+
+            <input id="photo" type="file" accept="image/*" capture="environment">
+            <img id="photo-preview" class="hidden" alt="Preview">
+
+            <p id="location-status" class="sub">Getting location...</p>
+            <button id="retry-location" class="secondary hidden">Retry location</button>
+
+            <button id="submit-report">Submit report</button>
+            <p id="report-msg" class="error"></p>
+        </div>
+
+        <div id="view-mine" class="view hidden">
+            <p>Your reports will show here.</p>
+        </div>
+
+        <nav id="tabs">
+            <button data-tab="all" class="tab active">All</button>
+            <button data-tab="report" class="tab">Report</button>
+            <button data-tab="mine" class="tab">My Reports</button>
+        </nav>
     </section>
 
     <script src="cordova.js"></script>
